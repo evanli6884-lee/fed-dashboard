@@ -27,7 +27,7 @@ function materialize(data,asOf){
   state.sync=[{source:'Federal Reserve',status:'ok',checked_at:data.generated_at,detail:'Public FOMC sources'} ,
     {source:'FRED',status:'ok',checked_at:data.generated_at,detail:'Public FRED series'}];
   state.as_of=asOf;state.token='';state.refreshing=false;state.public_mode=true;state.generated_at=data.generated_at;
-  state.scenario=[];state.forecast=[];state.release=[];state.reference=[];state.config=[];
+  state.scenario=[];state.forecast=[];state.release=[];state.research=[];state.reference=[];state.config=[];
   state.speech=state.speech.filter(r=>r.date?.slice(0,4)>='2000').map(r=>({...r,evidence:analyze(r)}));
   state.index=index(state.speech,state.member);
   state.config_index={window:90,half_life:30,weighted:true};
