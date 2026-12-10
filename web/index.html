@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美联储政策观察</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#committee"><span class="mark">F</span><span>政策观察<small>FEDERAL RESERVE</small></span></a>
+  <nav id="nav" aria-label="看板导航"></nav>
+  <div class="sidebar-footer"><span class="status-dot"></span><span id="sidebar-state">本地研究版</span></div>
+</aside>
+<main>
+<header class="topbar">
+  <div class="breadcrumbs"><span>宏观研究</span><span> / </span><strong>美国货币政策</strong></div>
+  <div class="toolbar"><label class="replay-label">历史时点<input type="datetime-local" id="asof" aria-label="历史时点，北京时间"></label><button id="latest" hidden>回到现在</button><button id="language" aria-label="切换语言">EN</button><button class="refresh" id="refresh">更新数据</button></div>
+</header>
+<div class="content" id="content" aria-live="polite"><div class="loading">正在读取本地数据…</div></div>
+<footer class="foot"><span>FEDERAL RESERVE POLICY MONITOR</span><span id="foot-date">本地数据</span></footer>
+</main>
+</div>
+<dialog id="detail"><div id="detail-content"></div><button id="close" aria-label="关闭">×</button></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
