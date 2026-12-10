@@ -1,6 +1,7 @@
 import {$,esc,link,fmt,day,pill,empty,drawCharts} from './ui.js';
 import {committee,statements,people,speeches,indexView,minutesView} from './core.js';
 import {macro,forecast,market,replay,liquidity,settings} from './research.js';
+import {publicState,publicDiff,publicMinutes} from './public.js';
 
 const pages = {
   committee:['委员会','Committee','▦',committee], speeches:['官员讲话','Remarks','≋',speeches],
@@ -18,6 +19,7 @@ const groups = [
 const view = {};
 let state, generation=0, selectedPerson, toastTimer;
 let en=localStorage.getItem('fed-language')==='en';
+const publicMode=location.hostname.endsWith('github.io');
 const t=(zh,english)=>en?english:zh;
 const route=()=>Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'committee';
 const name=m=>en?m.name:m.zh||m.name;
@@ -62,14 +64,14 @@ function navigation() {
   $('.breadcrumbs').innerHTML=`<span>${t('宏观研究','Macro research')}</span><span> / </span><strong>${t('美国货币政策','US monetary policy')}</strong>`;
   $('.replay-label').firstChild.nodeValue=t('历史时点','As of (Beijing)');
   $('#latest').textContent=t('回到现在','Latest');
-  $('#sidebar-state').textContent=t('本地研究版','Local research');
+  $('#sidebar-state').textContent=publicMode?t('公开只读看板','Public dashboard'):t('本地研究版','Local research');
   $('#nav').innerHTML=groups.map(([zh,eng,ids])=>`<div class="label">${t(zh,eng)}</div>`+
     ids.map(k=>`<a href="#${k}" ${route()===k?'aria-current="page"':''}><span class="nav-icon">${pages[k][2]}</span>${t(...pages[k])}</a>`).join('')).join('');
 }
 async function load() {
   const g=++generation;
   try {
-    const response=await request('/api/state?view=all'+apiQuery());
+    const response=publicMode?await publicState(replayTime()||null):await request('/api/state?view=all'+apiQuery());
     if(g!==generation)return;
     state=response; render();
   } catch (err) {
@@ -81,6 +83,7 @@ function render() {
   if(!state)return;
   const key=route();
   $('#refresh').textContent=state.refreshing?t('更新中…','Updating…'):t('更新数据','Sync data');
+  $('#refresh').hidden=publicMode;
   $('#refresh').disabled=state.refreshing;
   $('#latest').hidden=!state.as_of;
   $('#foot-date').textContent=state.as_of?t('回放 · ','Replay · ')+$('#asof').value.replace('T',' '):
@@ -96,7 +99,7 @@ async function renderDiff() {
   if(!a||!b){target.innerHTML=empty(t('暂无可比较声明','No statements available'));return;}
   if(a===b){target.innerHTML=empty(t('请选择两个不同的会议','Select two different meetings'));return;}
   try {
-    const output=await request('/api/diff?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b)+apiQuery());
+    const output=publicMode?await publicDiff(a,b,replayTime()||null):await request('/api/diff?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b)+apiQuery());
     const rows=output.filter(([kind])=>!view.diffOnly||kind!=='equal');
     const sources=[a,b].map(id=>state.statement.find(x=>x.id===id));
     target.innerHTML=(rows.length?rows.map(([kind,text])=>kind==='equal'?esc(text):`<${kind}>${esc(text)}</${kind}>`).join(' '):
@@ -108,7 +111,7 @@ async function renderMinutes() {
   const id=$('#minutes')?.value,target=$('#minutes-results');
   if(!id){target.innerHTML=empty(t('暂无纪要','No minutes available'));return;}
   try {
-    const rows=await request('/api/minutes?id='+encodeURIComponent(id)+apiQuery());
+    const rows=publicMode?await publicMinutes(id,replayTime()||null):await request('/api/minutes?id='+encodeURIComponent(id)+apiQuery());
     const filtered=rows.filter(r=>!view.minutesTopic||view.minutesTopic==='all'||r.topics.includes(view.minutesTopic));
     const counts={};
     for(const x of filtered)counts[x.quantifier]=(counts[x.quantifier]??0)+1;
@@ -206,6 +209,7 @@ $('#close').onclick=()=>dialog.close();
 $('#latest').onclick=()=>{$('#asof').value='';load();};
 $('#language').onclick=()=>{en=!en;localStorage.setItem('fed-language',en?'en':'zh');render();};
 $('#refresh').onclick=async()=>{
+  if(publicMode)return;
   try {
     await post('/api/refresh'); state.refreshing=true;render();
     toast(t('已启动后台更新','Update started'));

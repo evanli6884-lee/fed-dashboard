@@ -1,5 +1,7 @@
 # 美联储政策观察
 
+公开只读看板：[https://evanli6884-lee.github.io/fed-dashboard/](https://evanli6884-lee.github.io/fed-dashboard/)。由 GitHub Actions 每六小时使用美联储官方来源和 FRED 重建静态快照。发布包不包含本地数据库、智堡内容、个人推演和编辑记录。
+
 在本机打开 [看板](http://127.0.0.1:8766/)。macOS 登录后由 launchd 启动服务，采集器约每 30 分钟运行一次。手动点页面右上角的 **更新数据** 可立即检查来源。
 
 项目实际目录位于 `~/Library/Application Support/fed-dashboard`。原工作区的 `fed-dashboard` 软链接指向该目录。这使用户 LaunchAgent 能从系统后台启动，避开 macOS 对 Documents 的后台访问限制。数据存于 `data/fed.sqlite3`，监听地址为 `127.0.0.1`。

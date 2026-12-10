@@ -94,6 +94,9 @@ export function liquidity(c) {
 
 export function settings(c) {
   const {s,t}=c;
+  if(s.public_mode) return c.head(t('数据来源','Data sources'),t('公开部署的数据快照及其更新状态','Published data snapshot and update status'),'PUBLIC DATA')
+    +panel(t('数据更新','Data updates'),t('看板每六小时自动更新美联储及 FRED 数据。最近一次快照时间为 ','The dashboard refreshes Federal Reserve and FRED data every six hours. The latest snapshot was ')
+      +String(s.generated_at??'').slice(0,19).replace('T',' '),t('公开部署仅含官方与 FRED 数据。编辑和个人推演保存在本机版。','The public deployment contains official and FRED data. Local edits stay in the local application.'));
   const field=(name,label,type='text',extra='')=>`<label>${label}<input name="${name}" type="${type}" ${extra}></label>`;
   const save=`<button class="primary" ${s.as_of?'disabled':''}>${t('保存到本地','Save locally')}</button>`;
   const form=(name,body)=>`<form id="${name}" class="form">${body}${save}</form>`;
@@ -103,6 +106,7 @@ export function settings(c) {
     +panel(t('来源状态','Source status'),table([t('来源','Source'),t('状态','Status'),t('最近检查','Last check'),t('详情','Details')],s.sync.map(r=>[
       esc(r.source),pill(r.status==='ok'?t('正常','OK'):t('需核对','Review'),r.status==='ok'?'teal':'warn'),esc(r.checked_at.slice(0,16).replace('T',' ')+' UTC'),esc(r.detail)
     ])))
+    +(s.public_mode?`<div class="callout">${t('公开看板为只读视图。编辑与数据维护请使用本机版。','The public dashboard is read-only. Use the local app for edits and data maintenance.')}</div>`:'')
     +`<div class="split equal">${panel(t('鹰鸽指数参数','Index settings'),form('index-settings',
       number('window',t('回看窗口（天）','Lookback days'),s.config_index.window??90)+number('half_life',t('半衰期（天）','Half-life days'),s.config_index.half_life??30)
       +`<label class="inline"><input type="checkbox" name="weighted" ${s.config_index.weighted!==false?'checked':''}>${t('近期发言权重较高','Weight recent speakers')}</label>`))}
